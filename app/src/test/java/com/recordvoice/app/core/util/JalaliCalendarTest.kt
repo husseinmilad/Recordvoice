@@ -36,7 +36,9 @@ class JalaliCalendarTest {
     fun `epoch millis conversion`() {
         // 2024-12-07T00:00Z -> 1403-09-17
         val epoch = 1733529600000L // 2024-12-07 00:00:00 UTC
+        val midday = 1733572800000L // 2024-12-07 12:00:00 UTC
         assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromEpochMillis(epoch))
+        assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromEpochMillis(midday))
     }
 
     @Test
