@@ -129,12 +129,16 @@ object JalaliCalendar {
         return d2g(jdn)
     }
 
-    /** Jalali from epoch millis (UTC). */
+    /** Jalali date for an instant, using the device's local time zone. */
     fun fromEpochMillis(epochMillis: Long): JalaliDate {
-        // Unix epoch day zero is Gregorian 1970-01-01 (JDN 2440588).
-        // Do not add 12 hours: that would advance the civil date at noon UTC.
-        val jdn = Math.floorDiv(epochMillis, 86400000L).toInt() + 2440588
-        return jalaliFromJdn(jdn)
+        val calendar = java.util.Calendar.getInstance().apply {
+            timeInMillis = epochMillis
+        }
+        return fromGregorian(
+            calendar.get(java.util.Calendar.YEAR),
+            calendar.get(java.util.Calendar.MONTH) + 1,
+            calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        )
     }
 
     private fun jalaliFromJdn(jdn: Int): JalaliDate {
