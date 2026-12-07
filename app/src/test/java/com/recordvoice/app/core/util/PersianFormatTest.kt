@@ -40,6 +40,6 @@ class PersianFormatTest {
 
     @Test
     fun `persian digits flag disables conversion`() {
-        assertEquals("1403", PersianFormat.formatJalaliDate(1733529600000L, persianDigits = false))
+        assertEquals("1403/09/17", PersianFormat.formatJalaliDate(1733529600000L, persianDigits = false))
     }
 }
