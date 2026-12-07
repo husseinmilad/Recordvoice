@@ -75,15 +75,23 @@ class AudioRecorder {
 
     fun pause() {
         if (state != State.RECORDING) return
-        recorder?.pause()
-        state = State.PAUSED
+        try {
+            recorder?.pause()
+            state = State.PAUSED
+        } catch (_: RuntimeException) {
+            handleError("Recorder pause failed")
+        }
     }
 
     fun resume() {
         if (state != State.PAUSED) return
-        recorder?.resume()
-        state = State.RECORDING
-        startTicking()
+        try {
+            recorder?.resume()
+            state = State.RECORDING
+            startTicking()
+        } catch (_: RuntimeException) {
+            handleError("Recorder resume failed")
+        }
     }
 
     /**
@@ -95,8 +103,8 @@ class AudioRecorder {
         val rec = recorder ?: return null
         try {
             rec.stop()
-        } catch (_: IllegalStateException) {
-            // stop() failed (e.g. start never happened) — discard.
+        } catch (_: RuntimeException) {
+            // stop() failed (e.g. no valid audio data) — discard.
             releaseQuietly(rec)
             recorder = null
             stopTicking()
