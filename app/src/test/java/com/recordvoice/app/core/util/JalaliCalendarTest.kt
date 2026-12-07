@@ -24,8 +24,8 @@ class JalaliCalendarTest {
     @Test
     fun `matches jalaali-js reference cases`() {
         assertEquals(JalaliCalendar.JalaliDate(1402, 10, 11), JalaliCalendar.fromGregorian(2024, 1, 1))
-        assertEquals(JalaliCalendar.JalaliDate(1402, 11, 29), JalaliCalendar.fromGregorian(2024, 3, 19))
-        assertEquals(JalaliCalendar.JalaliDate(1403, 11, 30), JalaliCalendar.fromGregorian(2025, 3, 19))
+        assertEquals(JalaliCalendar.JalaliDate(1402, 12, 29), JalaliCalendar.fromGregorian(2024, 3, 19))
+        assertEquals(JalaliCalendar.JalaliDate(1403, 12, 29), JalaliCalendar.fromGregorian(2025, 3, 19))
         assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromGregorian(2024, 12, 7))
         assertEquals(JalaliCalendar.JalaliDate(1405, 9, 16), JalaliCalendar.fromGregorian(2026, 12, 7))
         assertEquals(JalaliCalendar.JalaliDate(1378, 9, 11), JalaliCalendar.fromGregorian(2000, 1, 1))
