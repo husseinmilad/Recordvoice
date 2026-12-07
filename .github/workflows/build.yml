@@ -102,8 +102,11 @@ jobs:
             fi
           done
           if [ -f "reports/ci-build-error.log" ]; then
-            git add -f reports/ci-build-error.log
-            git -c user.name="ci-bot" -c user.email="ci-bot@github.com" \
-              commit -m "ci: capture failing build log"
-            git push
+            B64=$(base64 -w0 reports/ci-build-error.log)
+            gh api "repos/${{ github.repository }}/contents/reports/ci-build-error.log" \
+              -X PUT \
+              -f "message=ci: capture failing build log" \
+              -f "content=$B64"
           fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
