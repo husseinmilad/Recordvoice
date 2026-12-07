@@ -26,7 +26,7 @@ object PersianFormat {
         val hours = totalSeconds / 3600
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
-        return if (hours > 0) {
+        return if (hours > 0L) {
             "%d:%02d:%02d".format(hours, minutes, seconds)
         } else {
             "%02d:%02d".format(minutes, seconds)
@@ -42,14 +42,13 @@ object PersianFormat {
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
         val parts = mutableListOf<String>()
-        if (days > 0) parts.add("${num(days)} روز")
+        fun num(v: Long): String = if (persianDigits) toPersianDigits(v.toString()) else v.toString()
+        if (days > 0L) parts.add("${num(days)} روز")
         if (hours > 0) parts.add("${num(hours)} ساعت")
-        if (minutes > 0) parts.add("${num(minutes)} دقیقه")
-        if (seconds > 0 && days == 0 && hours == 0) parts.add("${num(seconds)} ثانیه")
+        if (minutes > 0L) parts.add("${num(minutes)} دقیقه")
+        if (seconds > 0L && days == 0L && hours == 0L) parts.add("${num(seconds)} ثانیه")
         return parts.joinToString("، ")
 
-        private fun num(v: Long): String =
-            if (persianDigits) toPersianDigits(v.toString()) else v.toString()
     }
 
     /** Human readable byte size in Persian, e.g. "۲.۵ مگابایت". */
