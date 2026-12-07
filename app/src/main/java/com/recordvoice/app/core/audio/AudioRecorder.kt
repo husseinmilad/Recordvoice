@@ -27,6 +27,7 @@ class AudioRecorder {
     private var state = State.IDLE
     private var currentFile: File? = null
     private var tickCallback: ((Long) -> Unit)? = null
+    private var errorCallback: ((String) -> Unit)? = null
     private var tickRunnable: Runnable? = null
 
     val isRecording: Boolean get() = state != State.IDLE
@@ -36,6 +37,10 @@ class AudioRecorder {
         tickCallback = callback
     }
 
+    fun setErrorCallback(callback: ((String) -> Unit)?) {
+        errorCallback = callback
+    }
+
     /**
      * Start recording into [file]. Throws if already busy or the recorder
      * cannot be prepared (e.g. microphone unavailable).
@@ -43,19 +48,29 @@ class AudioRecorder {
     fun start(file: File) {
         check(state == State.IDLE) { "Recorder is busy" }
         val rec = MediaRecorder()
-        rec.setAudioSource(MediaRecorder.AudioSource.MIC)
-        rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-        rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-        rec.setOutputFile(file.absolutePath)
-        rec.setOnErrorListener { _, what, extra ->
-            mainHandler.post { handleError("Recorder error $what/$extra") }
-        }
-        rec.prepare()
-        rec.start()
-        recorder = rec
         currentFile = file
-        state = State.RECORDING
-        startTicking()
+        lastError = null
+        try {
+            rec.setAudioSource(MediaRecorder.AudioSource.MIC)
+            rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            rec.setOutputFile(file.absolutePath)
+            rec.setOnErrorListener { _, what, extra ->
+                mainHandler.post { handleError("Recorder error $what/$extra") }
+            }
+            rec.prepare()
+            rec.start()
+            recorder = rec
+            state = State.RECORDING
+            startTicking()
+        } catch (e: Exception) {
+            releaseQuietly(rec)
+            recorder = null
+            currentFile = null
+            state = State.IDLE
+            file.delete()
+            throw e
+        }
     }
 
     fun pause() {
@@ -86,7 +101,7 @@ class AudioRecorder {
             recorder = null
             stopTicking()
             state = State.IDLE
-            if (cancel) currentFile?.delete()
+            currentFile?.delete()
             currentFile = null
             return null
         }
@@ -111,6 +126,8 @@ class AudioRecorder {
         releaseQuietly(recorder)
         recorder = null
         stopTicking()
+        currentFile?.delete()
+        currentFile = null
         state = State.IDLE
     }
 
@@ -122,7 +139,10 @@ class AudioRecorder {
         recorder = null
         stopTicking()
         state = State.IDLE
+        currentFile?.delete()
+        currentFile = null
         lastError = message
+        errorCallback?.invoke(message)
     }
 
     private fun startTicking() {
