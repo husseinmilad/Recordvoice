@@ -220,7 +220,7 @@ private fun DayChart(dayBuckets: List<StatsData.DayBucket>) {
                     .height(140.dp)
             ) {
                 val barWidth = size.width / bars.size
-                val gap = barWidth * 0.3
+                val gap = barWidth * 0.3f
                 val usable = size.width - gap
                 bars.forEachIndexed { i, (_, count) ->
                     if (count <= 0) return@forEachIndexed
@@ -229,8 +229,8 @@ private fun DayChart(dayBuckets: List<StatsData.DayBucket>) {
                     val y = size.height - barHeight
                     drawRoundRect(
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-                        topLeft = Offset(x, y),
-                        size = Size(gap, barHeight),
+                        topLeft = Offset(x.toFloat(), y.toFloat()),
+                        size = Size(gap.toFloat(), barHeight.toFloat()),
                         cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
                     )
                 }
