@@ -61,11 +61,12 @@ fun EditScreen(
     val saved by viewModel.saved.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val savedMessage = stringResource(R.string.saved)
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(saved) {
         if (saved) {
-            snackbarHostState.showSnackbar(stringResource(R.string.saved))
+            snackbarHostState.showSnackbar(savedMessage)
             onSaved()
         }
     }
