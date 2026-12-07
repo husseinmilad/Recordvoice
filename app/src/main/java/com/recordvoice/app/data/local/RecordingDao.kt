@@ -35,13 +35,11 @@ interface RecordingDao {
           AND (:favoriteOnly = 0 OR favorite = 1)
           AND (:query = '' OR title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%')
         ORDER BY
-          CASE :sort
-            WHEN 'newest' THEN createdAt DESC
-            WHEN 'oldest' THEN createdAt ASC
-            WHEN 'duration' THEN durationMs DESC
-            WHEN 'name' THEN title COLLATE NOCASE ASC
-            ELSE createdAt DESC
-          END
+          CASE WHEN :sort = 'newest' THEN createdAt END DESC,
+          CASE WHEN :sort = 'oldest' THEN createdAt END ASC,
+          CASE WHEN :sort = 'duration' THEN durationMs END DESC,
+          CASE WHEN :sort = 'name' THEN title COLLATE NOCASE END ASC,
+          createdAt DESC
         """
     )
     fun observeFiltered(
