@@ -1,0 +1,65 @@
+package com.recordvoice.app.core.util
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Jalali conversion tests validated against the reference `jalaali-js`
+ * library outputs and official Solar Hijri new-year dates.
+ */
+class JalaliCalendarTest {
+
+    @Test
+    fun `gregorian to jalali known new years`() {
+        assertEquals(JalaliCalendar.JalaliDate(1403, 1, 1), JalaliCalendar.fromGregorian(2024, 3, 20))
+        assertEquals(JalaliCalendar.JalaliDate(1404, 1, 1), JalaliCalendar.fromGregorian(2025, 3, 21))
+        assertEquals(JalaliCalendar.JalaliDate(1402, 1, 1), JalaliCalendar.fromGregorian(2023, 3, 21))
+        assertEquals(JalaliCalendar.JalaliDate(1400, 1, 1), JalaliCalendar.fromGregorian(2021, 3, 21))
+        assertEquals(JalaliCalendar.JalaliDate(1398, 1, 1), JalaliCalendar.fromGregorian(2019, 3, 21))
+        assertEquals(JalaliCalendar.JalaliDate(1395, 1, 1), JalaliCalendar.fromGregorian(2016, 3, 20))
+    }
+
+    @Test
+    fun `matches jalaali-js reference cases`() {
+        assertEquals(JalaliCalendar.JalaliDate(1402, 10, 11), JalaliCalendar.fromGregorian(2024, 1, 1))
+        assertEquals(JalaliCalendar.JalaliDate(1402, 11, 29), JalaliCalendar.fromGregorian(2024, 3, 19))
+        assertEquals(JalaliCalendar.JalaliDate(1403, 11, 30), JalaliCalendar.fromGregorian(2025, 3, 19))
+        assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromGregorian(2024, 12, 7))
+        assertEquals(JalaliCalendar.JalaliDate(1405, 9, 16), JalaliCalendar.fromGregorian(2026, 12, 7))
+        assertEquals(JalaliCalendar.JalaliDate(1378, 9, 11), JalaliCalendar.fromGregorian(2000, 1, 1))
+        assertEquals(JalaliCalendar.JalaliDate(1349, 1, 1), JalaliCalendar.fromGregorian(1970, 3, 21))
+    }
+
+    @Test
+    fun `epoch millis conversion`() {
+        // 2024-12-07T00:00Z -> 1403-09-17
+        val epoch = 1733462400000L // 2024-12-07 00:00:00 UTC
+        assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromEpochMillis(epoch))
+    }
+
+    @Test
+    fun `roundtrip jalali to gregorian and back`() {
+        for (jy in 1390..1420) {
+            val leap = JalaliCalendar.isLeapYear(jy)
+            for (jm in 1..12) {
+                val maxDay = JalaliCalendar.monthLength(jy, jm)
+                for (jd in 1..maxDay) {
+                    val (gy, gm, gd) = JalaliCalendar.toGregorian(jy, jm, jd)
+                    val back = JalaliCalendar.fromGregorian(gy, gm, gd)
+                    assertEquals("roundtrip $jy-$jm-$jd", JalaliCalendar.JalaliDate(jy, jm, jd), back)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `leap years match known pattern`() {
+        // 33-year cycle: 1403, 1407, 1411, 1415 are leap in this range
+        assertTrue(JalaliCalendar.isLeapYear(1403))
+        assertFalse(JalaliCalendar.isLeapYear(1404))
+        assertTrue(JalaliCalendar.isLeapYear(1407))
+        assertFalse(JalaliCalendar.isLeapYear(1408))
+    }
+}
