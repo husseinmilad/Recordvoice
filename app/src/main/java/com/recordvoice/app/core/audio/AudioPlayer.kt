@@ -7,15 +7,18 @@ import java.io.File
 
 /**
  * Wrapper around [MediaPlayer] for local audio playback with progress
- * callbacks. Used by the player screen. Call [release] when done to free
- * the underlying resource.
+ * callbacks. All state transitions are guarded against the asynchronous
+ * prepare/release lifecycle.
  */
 class AudioPlayer {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
+    private var prepared = false
+    private var shouldPlay = false
     private var positionCallback: ((Long, Long, Boolean) -> Unit)? = null
     private var completionCallback: (() -> Unit)? = null
+    private var progressRunnable: Runnable? = null
 
     /** (currentMs, durationMs, isPlaying) */
     fun setPositionCallback(callback: ((Long, Long, Boolean) -> Unit)?) {
@@ -26,79 +29,138 @@ class AudioPlayer {
         completionCallback = callback
     }
 
-    /** Prepare and start playback of [file]. Returns false on failure. */
+    /** Prepare and start playback of [file]. Returns false on immediate failure. */
     fun play(file: File): Boolean {
         if (!file.exists()) return false
         release()
+
         val mp = MediaPlayer()
+        player = mp
+        shouldPlay = true
         try {
             mp.setDataSource(file.absolutePath)
             mp.setOnPreparedListener {
-                mp.start()
-                emitPosition()
-                startProgressLoop()
+                if (player !== mp) {
+                    try { mp.release() } catch (_: Exception) { }
+                    return@setOnPreparedListener
+                }
+                prepared = true
+                if (shouldPlay) startPreparedPlayer(mp)
+                else emitPosition()
             }
             mp.setOnCompletionListener {
+                if (player !== mp) return@setOnCompletionListener
                 stopProgressLoop()
-                positionCallback?.invoke(mp.duration.toLong(), mp.duration.toLong(), false)
+                shouldPlay = false
+                emitPosition()
                 completionCallback?.invoke()
             }
             mp.setOnErrorListener { _, _, _ ->
-                stopProgressLoop()
-                completionCallback?.invoke()
+                if (player === mp) {
+                    stopProgressLoop()
+                    prepared = false
+                    shouldPlay = false
+                    player = null
+                    try { mp.release() } catch (_: Exception) { }
+                    positionCallback?.invoke(0L, 0L, false)
+                    completionCallback?.invoke()
+                }
                 true
             }
             mp.prepareAsync()
-            player = mp
             return true
-        } catch (e: Exception) {
+        } catch (_: Exception) {
+            if (player === mp) player = null
+            prepared = false
+            shouldPlay = false
             try { mp.release() } catch (_: Exception) { }
-            player = null
             return false
         }
     }
 
     fun pause() {
-        player?.let { if (it.isPlaying) it.pause() }
-        emitPosition()
+        shouldPlay = false
+        val mp = player ?: return
+        if (prepared) {
+            try {
+                if (mp.isPlaying) mp.pause()
+                stopProgressLoop()
+                emitPosition()
+            } catch (_: IllegalStateException) { }
+        }
     }
 
     fun resume() {
-        player?.let { if (!it.isPlaying) it.start() }
-        emitPosition()
-        startProgressLoop()
+        shouldPlay = true
+        val mp = player ?: return
+        if (!prepared) return
+        try {
+            if (!mp.isPlaying) {
+                if (mp.currentPosition >= mp.duration) mp.seekTo(0)
+                startPreparedPlayer(mp)
+            }
+        } catch (_: IllegalStateException) {
+            // The platform may still be transitioning after completion/release.
+        }
     }
 
     fun seekTo(ms: Long) {
-        player?.let {
-            if (it.isPlaying) {
-                it.seekTo(ms.toInt())
-                it.start()
-            } else {
-                it.seekTo(ms.toInt())
-            }
+        val mp = player ?: return
+        if (!prepared) return
+        try {
+            mp.seekTo(ms.coerceIn(0L, mp.duration.toLong()).toInt())
             emitPosition()
-        }
+        } catch (_: IllegalStateException) { }
     }
 
-    val isPlaying: Boolean get() = player?.isPlaying == true
+    val isPlaying: Boolean
+        get() = if (!prepared) false else try {
+            player?.isPlaying == true
+        } catch (_: IllegalStateException) {
+            false
+        }
 
-    fun currentPosition(): Long = player?.currentPosition?.toLong() ?: 0L
+    fun currentPosition(): Long = if (!prepared) 0L else try {
+        player?.currentPosition?.toLong() ?: 0L
+    } catch (_: IllegalStateException) {
+        0L
+    }
 
-    fun duration(): Long = player?.duration?.toLong() ?: 0L
+    fun duration(): Long = if (!prepared) 0L else try {
+        player?.duration?.toLong() ?: 0L
+    } catch (_: IllegalStateException) {
+        0L
+    }
 
     fun release() {
         stopProgressLoop()
-        player?.let {
-            try { it.release() } catch (_: Exception) { }
-        }
+        val old = player
         player = null
+        prepared = false
+        shouldPlay = false
+        try { old?.release() } catch (_: Exception) { }
+    }
+
+    private fun startPreparedPlayer(mp: MediaPlayer) {
+        if (player !== mp || !prepared || !shouldPlay) return
+        try {
+            if (!mp.isPlaying) mp.start()
+            emitPosition()
+            startProgressLoop()
+        } catch (_: IllegalStateException) {
+            stopProgressLoop()
+        }
     }
 
     private fun startProgressLoop() {
         stopProgressLoop()
         val runnable = object : Runnable {
             override fun run() {
+                val mp = player
+                if (mp == null || !prepared || !shouldPlay || !isPlaying) {
+                    stopProgressLoop()
+                    return
+                }
                 emitPosition()
                 mainHandler.postDelayed(this, 200)
             }
@@ -112,14 +174,15 @@ class AudioPlayer {
         progressRunnable = null
     }
 
-    private var progressRunnable: Runnable? = null
-
     private fun emitPosition() {
         val mp = player ?: return
-        positionCallback?.invoke(
-            mp.currentPosition.toLong(),
-            mp.duration.toLong(),
-            mp.isPlaying
-        )
+        if (!prepared) return
+        try {
+            positionCallback?.invoke(
+                mp.currentPosition.toLong(),
+                mp.duration.toLong(),
+                mp.isPlaying
+            )
+        } catch (_: IllegalStateException) { }
     }
 }
