@@ -32,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import com.recordvoice.app.R
 import com.recordvoice.app.core.di.AppContainer
 import com.recordvoice.app.core.di.ProvideAppContainer
+import com.recordvoice.app.data.local.ThemeMode
 import com.recordvoice.app.ui.theme.AppThemeMode
 import com.recordvoice.app.ui.theme.RecordvoiceTheme
 
@@ -47,10 +48,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             ProvideAppContainer(container) {
                 val themeMode by settings.themeMode.collectAsState(
-                    initial = AppThemeMode.SYSTEM
+                    initial = ThemeMode.SYSTEM
                 )
 
-                RecordvoiceTheme(mode = themeMode) {
+                RecordvoiceTheme(mode = when (themeMode) { ThemeMode.SYSTEM -> AppThemeMode.SYSTEM; ThemeMode.LIGHT -> AppThemeMode.LIGHT; ThemeMode.DARK -> AppThemeMode.DARK }) {
                     Surface(color = MaterialTheme.colorScheme.background) {
                         MainScaffold()
                     }
