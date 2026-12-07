@@ -104,11 +104,8 @@ fun EditScreen(
             )
             Spacer(Modifier.height(16.dp))
 
-            androidx.compose.foundation.horizontalscroll.HorizontalScroll(
-                Modifier.fillMaxWidth()
-            ) {
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Recording.Categories.ALL.forEach { cat ->
@@ -127,7 +124,6 @@ fun EditScreen(
                         )
                     }
                 }
-            }
             Spacer(Modifier.height(16.dp))
 
             OutlinedTextField(
