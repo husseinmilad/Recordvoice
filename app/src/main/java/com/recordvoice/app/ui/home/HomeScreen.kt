@@ -1,6 +1,8 @@
 package com.recordvoice.app.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Search
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Card
@@ -21,11 +23,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -91,29 +91,24 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    ExposedDropdownMenuBox(expanded = menuExpanded, onExpandedChange = {
-                        menuExpanded = it
-                    }) {
+                    Box {
                         OutlinedTextField(
                             value = sortLabel(sort),
                             onValueChange = {},
                             readOnly = true,
                             label = { Text(stringResource(R.string.sort_name)) },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuExpanded) },
-                            modifier = Modifier.menuAnchor(),
+                            trailingIcon = { IconButton(onClick = { menuExpanded = !menuExpanded }) { Icon(Icons.Default.Add, contentDescription = null) } },
+                            modifier = Modifier,
                             singleLine = true
                         )
-                        ExposedDropdownMenu(expanded = menuExpanded, onExpandedChange = {
-                            menuExpanded = it
-                        }) {
+                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                             SORT_OPTIONS.forEach { (value, labelRes) ->
-                                ExposedDropdownMenuItem(
+                                DropdownMenuItem(
                                     text = { Text(stringResource(labelRes)) },
                                     onClick = {
                                         viewModel.setSort(value)
                                         menuExpanded = false
                                     },
-                                    selected = sort == value
                                 )
                             }
                         }
@@ -140,7 +135,7 @@ fun HomeScreen(
                 value = query,
                 onValueChange = viewModel::setQuery,
                 label = { Text(stringResource(R.string.search_hint)) },
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -214,11 +209,8 @@ private fun FilterChipRow(
     viewModel: HomeViewModel
 ) {
     // Scrollable row of category chips.
-    androidx.compose.foundation.horizontalscroll.HorizontalScroll(
-        Modifier.fillMaxWidth()
-    ) {
-        androidx.compose.foundation.layout.Row(
-            Modifier.fillMaxWidth(),
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val categories = listOf("all") + Recording.Categories.ALL
@@ -247,7 +239,6 @@ private fun FilterChipRow(
                     else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
-        }
     }
 }
 
