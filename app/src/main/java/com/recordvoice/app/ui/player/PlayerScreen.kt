@@ -73,6 +73,7 @@ fun PlayerScreen(
 
     var shareRequested by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val shareChooserTitle = stringResource(R.string.share_choose)
 
     LaunchedEffect(deleted) {
         if (deleted) onDeleted()
@@ -214,7 +215,7 @@ fun PlayerScreen(
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 context.startActivity(
-                                    Intent.createChooser(intent, stringResource(R.string.share_choose))
+                                    Intent.createChooser(intent, shareChooserTitle)
                                 )
                             } else {
                                 shareRequested = true
