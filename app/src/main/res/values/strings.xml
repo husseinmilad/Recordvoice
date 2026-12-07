@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Recordvoice</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">خانه</string>
+    <string name="nav_stats">آمار</string>
+    <string name="nav_backup">پشتیبان</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Home -->
+    <string name="home_title">ضبط صدا</string>
+    <string name="home_subtitle">مرور و مدیریت ثبت‌های صوتی</string>
+    <string name="search_hint">جستجو در ثبت‌ها…</string>
+    <string name="filter_all">همه</string>
+    <string name="filter_voice">صدای ضبط‌شده</string>
+    <string name="filter_music">موسیقی</string>
+    <string name="filter_note">یادداشت</string>
+    <string name="filter_interview">مصاحبه</string>
+    <string name="filter_meeting">جلسات</string>
+    <string name="filter_other">دیگر</string>
+    <string name="sort_newest">جدیدترین</string>
+    <string name="sort_oldest">قدیمی‌ترین</string>
+    <string name="sort_duration">مدت ضبط</string>
+    <string name="sort_name">نام</string>
+    <string name="empty_recordings">هنوز ثبت‌ی وجود ندارد</string>
+    <string name="empty_recordings_hint">برای شروع، دکمه ضبط صدا را فشار دهید.</string>
+    <string name="empty_search">هیچ ثبت‌ی با این جستجو یافت نشد</string>
+
+    <!-- Record -->
+    <string name="record_title">ضبط صدا</string>
+    <string name="record_timer_hint">۰۰:۰۰</string>
+    <string name="record_start">شروع ضبط</string>
+    <string name="record_stop">توقف ضبط</string>
+    <string name="record_pause">توقف موقت</string>
+    <string name="record_cancel">حذف ضبط</string>
+    <string name="record_saving">در حال ذخیره…</string>
+    <string name="record_saved_title">ضبط ذخیره شد</string>
+    <string name="record_saved_msg">فایل صوتی با موفقیت ذخیره گردید.</string>
+    <string name="record_error_generic">خطا در ضبط صدا. لطفاً دوباره تلاش کنید.</string>
+    <string name="record_error_permission_title">اجازه پسندیده نشد</string>
+    <string name="record_error_permission_msg">برای ضبط صدا به مجوز میکروفون نیاز است.</string>
+    <string name="record_error_storage">خطا در ذخیره‌سازی فایل صوتی.</string>
+    <string name="record_need_title">عنوان ضبط</string>
+    <string name="record_need_msg">برای آغاز ضبط، یک عنوان برای ثبت خود تعیین کنید.</string>
+
+    <!-- Player -->
+    <string name="player_title">مشاهده و پخش</string>
+    <string name="player_play">پخش</string>
+    <string name="player_pause">توقف</string>
+    <string name="player_delete">حذف</string>
+    <string name="player_share">ارسال</string>
+    <string name="player_edit">ویرایش</string>
+    <string name="player_not_found">فایل صوتی یافت نشد</string>
+    <string name="player_not_found_msg">فایل متعلق به این ثبت در دستگاه یافت نشد و ممکن است حذف شده باشد.</string>
+
+    <!-- Edit -->
+    <string name="edit_title">ویرایش ثبت</string>
+    <string name="edit_field_title">عنوان</string>
+    <string name="edit_field_category">دسته‌بندی</string>
+    <string name="edit_field_description">توضیحات</string>
+    <string name="edit_field_favorite">علاقه‌مندی</string>
+    <string name="edit_save">ذخیره</string>
+    <string name="edit_cancel">انصراف</string>
+    <string name="edit_error_title">برای ذخیره، عنوان را وارد کنید</string>
+
+    <!-- Delete confirm -->
+    <string name="delete_title">تأیید حذف</string>
+    <string name="delete_message">این ثبت به‌صورت کامل حذف می‌شود. این عملیات قابل بازگشت نیست.</string>
+    <string name="delete_confirm">حذف</string>
+    <string name="delete_cancel">انصراف</string>
+    <string name="delete_done">ثبت حذف شد</string>
+    <string name="delete_all_title">پاک‌سازی همه ثبت‌ها</string>
+    <string name="delete_all_message">تمام ثبت‌ها و فایل‌های صوتی متعلق به آن‌ها حذف خواهند شد. این عملیات قابل بازگشت نیست.</string>
+
+    <!-- Stats -->
+    <string name="stats_title">آمار ثبت‌ها</string>
+    <string name="stats_total_recordings">تعداد کل ثبت‌ها</string>
+    <string name="stats_total_duration">مدت کل ضبط</string>
+    <string name="stats_total_size">حجم کل</string>
+    <string name="stats_favorites">ثبت‌های علاقه‌مندی</string>
+    <string name="stats_by_category">تقسیم‌بندی بر اساس دسته‌بندی</string>
+    <string name="stats_by_day">ثبت‌ها در ۳۰ روز گذشته</string>
+    <string name="stats_empty">برای نمایش آمار، ابتدا ثبت‌هایی را ضبط کنید.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_appearance">ظاهر</string>
+    <string name="settings_theme">حالت تم</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تاریک</string>
+    <string name="settings_persian_digits">اعداد فارسی</string>
+    <string name="settings_persian_digits_desc">نمایش اعداد به‌صورت فارسی</string>
+    <string name="settings_storage">ذخیره‌سازی</string>
+    <string name="settings_storage_path">مسیر ذخیره‌سازی</string>
+    <string name="settings_clear_cache">پاک‌سازی حافظه پنهان</string>
+    <string name="settings_clear_cache_done">حافظه پنهان پاک‌سازی شد</string>
+    <string name="settings_clear_all">پاک‌سازی همه داده‌ها</string>
+    <string name="settings_clear_all_done">همه داده‌ها پاک‌سازی شدند</string>
+    <string name="settings_about">درباره</string>
+    <string name="settings_version">نسخه</string>
+    <string name="settings_about_desc">جامع ضبط صدا — یک ثبت‌نامه صوتی کامل، آفلاین و فارسی.</string>
+
+    <!-- Backup -->
+    <string name="backup_title">پشتیبان‌گیری و بازیابی</string>
+    <string name="backup_export_title">پشتیبان‌گیری</string>
+    <string name="backup_export_desc">یک فایل ZIP شامل ثبت‌ها، اطلاعات و فایل‌های صوتی در حافظه دستگاه ذخیره می‌شود.</string>
+    <string name="backup_export">ایجاد پشتیبان</string>
+    <string name="backup_import_title">بازیابی</string>
+    <string name="backup_import_desc">از یک فایل پشتیبان قبلی (ZIP) در دستگاه بازیابی کنید.</string>
+    <string name="backup_import">بازیابی از فایل</string>
+    <string name="backup_pick_file">انتخاب فایل پشتیبان</string>
+    <string name="backup_exported">پشتیبان با موفقیت ایجاد شد</string>
+    <string name="backup_imported">بازیابی با موفقیت انجام شد</string>
+    <string name="backup_failed">عملیات پشتیبان‌گیری ناموفق بود</string>
+    <string name="backup_failed_import">عملیات بازیابی ناموفق بود</string>
+    <string name="backup_confirm_import_title">تأیید بازیابی</string>
+    <string name="backup_confirm_import_message">داده‌های موجود در این فایل به ثبت‌های فعلی اضافه می‌شوند. با این کار موافقت می‌کنید؟</string>
+    <string name="backup_confirm_import_ok">تأیید</string>
+    <string name="backup_no_recordings">برای پشتیبان‌گیری، ابتدا ثبت‌هایی ایجاد کنید.</string>
+
+    <!-- Common -->
+    <string name="ok">قبول</string>
+    <string name="cancel">انصراف</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="error_generic">خطا رخ داد</string>
+    <string name="error_load">بارگذاری اطلاعات ناموفق بود</string>
+    <string name="loading">در حال بارگذاری…</string>
+    <string name="saved">ذخیره شد</string>
+    <string name="share_choose">ارسال از طریق</string>
+    <string name="days">روز</string>
+    <string name="hours">ساعت</string>
+    <string name="minutes">دقیقه</string>
+    <string name="seconds">ثانیه</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- App-specific external files (recordings) are handled by the app's
+         own backup/restore (ZIP export/import). System auto-backup keeps
+         only lightweight preferences. -->
+    <exclude domain="sharedpref" path="recordvoice_settings.xml" />
+</full-backup-content>
