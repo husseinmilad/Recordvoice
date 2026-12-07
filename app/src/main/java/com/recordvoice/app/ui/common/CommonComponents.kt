@@ -195,6 +195,7 @@ fun CategoryBadge(category: String) {
     }
 }
 
+@Composable
 private fun categoryInfo(category: String): Pair<String, Color> = when (category) {
     Recording.Categories.VOICE -> "صدای ضبط‌شده" to MaterialTheme.colorScheme.primary
     Recording.Categories.MUSIC -> "موسیقی" to MaterialTheme.colorScheme.secondary
