@@ -48,11 +48,11 @@ import com.recordvoice.app.ui.common.ConfirmDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupScreen(
-    viewModel: BackupViewModel = viewModel(
-        factory = appViewModelFactory { BackupViewModel(it, LocalContext.current) }
+fun BackupScreen() {
+    val context = LocalContext.current
+    val viewModel: BackupViewModel = viewModel(
+        factory = appViewModelFactory { BackupViewModel(it, context) }
     )
-) {
     val busy by viewModel.busy.collectAsState()
     val message by viewModel.message.collectAsState()
     val error by viewModel.error.collectAsState()
