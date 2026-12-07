@@ -42,6 +42,21 @@ class JalaliCalendarTest {
     }
 
     @Test
+    fun `epoch millis uses device local date boundary`() {
+        val originalTimeZone = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Tehran"))
+            // 2024-12-06 21:00 UTC is 2024-12-07 00:30 in Tehran.
+            assertEquals(
+                JalaliCalendar.JalaliDate(1403, 9, 17),
+                JalaliCalendar.fromEpochMillis(1733518800000L)
+            )
+        } finally {
+            java.util.TimeZone.setDefault(originalTimeZone)
+        }
+    }
+
+    @Test
     fun `roundtrip jalali to gregorian and back`() {
         for (jy in 1390..1420) {
             val leap = JalaliCalendar.isLeapYear(jy)
