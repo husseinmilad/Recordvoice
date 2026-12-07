@@ -44,8 +44,8 @@ class AudioRecorder {
         check(state == State.IDLE) { "Recorder is busy" }
         val rec = MediaRecorder()
         rec.setAudioSource(MediaRecorder.AudioSource.MIC)
-        rec.outputFormat(MediaRecorder.OutputFormat.MPEG_4)
-        rec.audioEncoder(MediaRecorder.AudioEncoder.AAC)
+        rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+        rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
         rec.setOutputFile(file.absolutePath)
         rec.setOnErrorListener { _, what, extra ->
             mainHandler.post { handleError("Recorder error $what/$extra") }
