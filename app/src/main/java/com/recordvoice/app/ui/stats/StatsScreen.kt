@@ -207,6 +207,7 @@ private fun DayChart(dayBuckets: List<StatsData.DayBucket>) {
         Pair(bucket, count)
     }
     val maxCount = bars.maxOf { it.second }.coerceAtLeast(1)
+    val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
 
     Card(
         colors = CardDefaults.cardColors(
@@ -228,7 +229,7 @@ private fun DayChart(dayBuckets: List<StatsData.DayBucket>) {
                     val x = i * barWidth + (barWidth - gap) / 2
                     val y = size.height - barHeight
                     drawRoundRect(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                        color = barColor,
                         topLeft = Offset(x.toFloat(), y.toFloat()),
                         size = Size(gap.toFloat(), barHeight.toFloat()),
                         cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
