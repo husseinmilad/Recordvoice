@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Home
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Settings
@@ -68,7 +68,7 @@ private fun MainScaffold() {
     val currentRoute = backStackEntry?.destination?.route
 
     val bottomItems = listOf(
-        BottomItem(Routes.HOME, R.string.nav_home, Icons.AutoMirrored.Filled.Home),
+        BottomItem(Routes.HOME, R.string.nav_home, Icons.Filled.Home),
         BottomItem(Routes.STATS, R.string.nav_stats, Icons.Filled.Analytics),
         BottomItem(Routes.BACKUP, R.string.nav_backup, Icons.Filled.Description),
         BottomItem(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings)
