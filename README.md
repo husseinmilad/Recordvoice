@@ -62,7 +62,8 @@ chmod +x gradlew
 ### با GitHub Actions / CI
 
 Workflow `.github/workflows/build.yml` در هر push، APK، تست‌ها و گزارش
-تست را تولید می‌کند و در tag `v*` به GitHub Release انتشار می‌دهد.
+تست را تولید می‌کند و در tag `v*` به GitHub Release انتشار می‌دهد. همچنین
+از بخش Actions می‌توان آن را با `workflow_dispatch` به‌صورت دستی اجرا کرد.
 
 ### نصب APK / Install
 
