@@ -164,8 +164,8 @@ fun PlayerScreen(
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Slider(
-                            value = positionMs,
-                            onValueChange = viewModel::seek,
+                            value = positionMs.toFloat(),
+                            onValueChange = { viewModel.seek(it.toLong()) },
                             valueRange = 0f..(durationMs.coerceAtLeast(1).toFloat()),
                             enabled = !fileMissing
                         )
