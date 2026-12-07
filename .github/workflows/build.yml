@@ -28,13 +28,19 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee /tmp/test.log
 
       - name: Build debug APK (signed, installable)
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee /tmp/debug.log
 
       - name: Build release AAB + APK
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease bundleRelease --no-daemon 2>&1 | tee /tmp/release.log
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -85,3 +91,19 @@ jobs:
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish failure logs back to repo
+        if: failure()
+        run: |
+          mkdir -p reports
+          for f in /tmp/test.log /tmp/debug.log /tmp/release.log; do
+            if [ -f "$f" ]; then
+              cp "$f" "reports/ci-build-error.log"
+            fi
+          done
+          if [ -f "reports/ci-build-error.log" ]; then
+            git add -f reports/ci-build-error.log
+            git -c user.name="ci-bot" -c user.email="ci-bot@github.com" \
+              commit -m "ci: capture failing build log"
+            git push
+          fi
