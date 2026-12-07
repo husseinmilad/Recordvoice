@@ -63,6 +63,10 @@ class RecordViewModel(container: AppContainer) : ViewModel() {
                 _elapsedMs.value = now - sessionStartMs - pausedTotalMs
             }
         }
+        recorder.setErrorCallback {
+            _error.value = "ضبط صدا به‌صورت غیرمنتظره متوقف شد"
+            _state.value = RecordState.ERROR
+        }
     }
 
     fun setTitle(value: String) {
@@ -82,7 +86,8 @@ class RecordViewModel(container: AppContainer) : ViewModel() {
     }
 
     fun start() {
-        if (_state.value != RecordState.IDLE) return
+        if (_state.value != RecordState.IDLE && _state.value != RecordState.ERROR) return
+        _state.value = RecordState.IDLE
         if (_title.value.isBlank()) {
             _error.value = "برای ضبط، یک عنوان وارد کنید"
             return
@@ -150,6 +155,7 @@ class RecordViewModel(container: AppContainer) : ViewModel() {
                 _savedTitle.value = _title.value.trim()
                 _state.value = RecordState.IDLE
             } catch (e: Exception) {
+                result.file.delete()
                 _error.value = "خطا در ذخیره‌سازی ثبت"
                 _state.value = RecordState.ERROR
             }
