@@ -8,6 +8,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.recordvoice.app.R
 
+val Vazirmatn = FontFamily(
+    Font(R.font.vazirmatn_light, FontWeight.Light),
+    Font(R.font.vazirmatn_regular, FontWeight.Normal),
+    Font(R.font.vazirmatn_medium, FontWeight.Medium),
+    Font(R.font.vazirmatn_semibold, FontWeight.SemiBold),
+    Font(R.font.vazirmatn_bold, FontWeight.Bold)
+)
+
 /**
  * Typography built on the vendored Vazirmatn Persian font. Line heights are
  * slightly increased for RTL readability.
@@ -69,12 +77,4 @@ val AppTypography = Typography(
         fontFamily = Vazirmatn, fontWeight = FontWeight.Normal,
         fontSize = 11.sp, lineHeight = 16.sp
     )
-)
-
-val Vazirmatn = FontFamily(
-    Font(R.font.vazirmatn_light, FontWeight.Light),
-    Font(R.font.vazirmatn_regular, FontWeight.Normal),
-    Font(R.font.vazirmatn_medium, FontWeight.Medium),
-    Font(R.font.vazirmatn_semibold, FontWeight.SemiBold),
-    Font(R.font.vazirmatn_bold, FontWeight.Bold)
 )
