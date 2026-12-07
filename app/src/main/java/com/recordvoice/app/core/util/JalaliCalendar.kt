@@ -131,7 +131,8 @@ object JalaliCalendar {
 
     /** Jalali from epoch millis (UTC). */
     fun fromEpochMillis(epochMillis: Long): JalaliDate {
-        val jdn = Math.floorDiv(epochMillis + 43200000L, 86400000L).toInt()
+        // Julian Day Number = floor((ms + 43200000) / 86400000) + 2440588
+        val jdn = Math.floorDiv(epochMillis + 43200000L, 86400000L).toInt() + 2440588
         return jalaliFromJdn(jdn)
     }
 

@@ -34,12 +34,12 @@ class PersianFormatTest {
 
     @Test
     fun `formats jalali dates`() {
-        assertEquals("۱۴۰۳/۰۹/۱۷", PersianFormat.formatJalaliDate(1733462400000L))
-        assertEquals("۱۷ مهر ۱۴۰۳", PersianFormat.formatJalaliLong(1733462400000L))
+        assertEquals("۱۴۰۳/۰۹/۱۷", PersianFormat.formatJalaliDate(1733529600000L))
+        assertEquals("۱۷ آذر ۱۴۰۳", PersianFormat.formatJalaliLong(1733529600000L))
     }
 
     @Test
     fun `persian digits flag disables conversion`() {
-        assertEquals("1403", PersianFormat.formatJalaliDate(1733462400000L, persianDigits = false))
+        assertEquals("1403", PersianFormat.formatJalaliDate(1733529600000L, persianDigits = false))
     }
 }

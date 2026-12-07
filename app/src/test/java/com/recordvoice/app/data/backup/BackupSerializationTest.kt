@@ -32,7 +32,7 @@ class BackupSerializationTest {
         val encoded = json.encodeToString(BackupManager.BackupData.serializer(), original)
         val decoded = json.decodeFromString(BackupManager.BackupData.serializer(), encoded)
         assertEquals(original, decoded)
-        assertTrue(encoded.contains("manifest"))
+        assertTrue(encoded.contains("recordings"))
     }
 
     @Test

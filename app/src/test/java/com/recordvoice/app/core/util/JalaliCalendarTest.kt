@@ -35,7 +35,7 @@ class JalaliCalendarTest {
     @Test
     fun `epoch millis conversion`() {
         // 2024-12-07T00:00Z -> 1403-09-17
-        val epoch = 1733462400000L // 2024-12-07 00:00:00 UTC
+        val epoch = 1733529600000L // 2024-12-07 00:00:00 UTC
         assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromEpochMillis(epoch))
     }
 
@@ -56,10 +56,10 @@ class JalaliCalendarTest {
 
     @Test
     fun `leap years match known pattern`() {
-        // 33-year cycle: 1403, 1407, 1411, 1415 are leap in this range
+        // 33-year cycle: 1403 and 1408 are leap in this range (per jalaali-js)
         assertTrue(JalaliCalendar.isLeapYear(1403))
         assertFalse(JalaliCalendar.isLeapYear(1404))
-        assertTrue(JalaliCalendar.isLeapYear(1407))
-        assertFalse(JalaliCalendar.isLeapYear(1408))
+        assertFalse(JalaliCalendar.isLeapYear(1407))
+        assertTrue(JalaliCalendar.isLeapYear(1408))
     }
 }
