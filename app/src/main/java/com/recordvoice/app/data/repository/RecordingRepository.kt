@@ -30,7 +30,8 @@ class RecordingRepository(
 
     /** Directory used for exported backup ZIPs (shared via FileProvider). */
     val backupsDir: File =
-        File(context.getExternalFilesDir(null), "backups").also { it.mkdirs() }
+        File(context.getExternalFilesDir(null) ?: File(context.filesDir, "external"), "backups")
+            .also { it.mkdirs() }
 
     fun observeRecordings(
         category: String,
