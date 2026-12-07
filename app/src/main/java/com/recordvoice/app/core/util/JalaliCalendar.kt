@@ -124,7 +124,7 @@ object JalaliCalendar {
 
     /** Jalali -> Gregorian (year, month, day). */
     fun toGregorian(jy: Int, jm: Int, jd: Int): Triple<Int, Int, Int> {
-        val (_, march) = jalCal(jy)
+        val march = jalCal(jy).second
         val jdn = g2d(jy + 621, 3, march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1
         return d2g(jdn)
     }
@@ -139,11 +139,11 @@ object JalaliCalendar {
     private fun jalaliFromJdn(jdn: Int): JalaliDate {
         val (gy, _, _) = d2g(jdn)
         var jy = gy - 621
-        var (_, march) = jalCal(jy)
+        var march = jalCal(jy).second
         var ny = g2d(gy, 3, march)
         if (jdn < ny) {
             jy -= 1
-            (_, march) = jalCal(jy)
+            march = jalCal(jy).second
             ny = g2d(gy - 1, 3, march)
         }
         val doy = jdn - ny
