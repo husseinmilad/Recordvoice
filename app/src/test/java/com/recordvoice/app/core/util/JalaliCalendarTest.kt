@@ -28,7 +28,7 @@ class JalaliCalendarTest {
         assertEquals(JalaliCalendar.JalaliDate(1403, 12, 29), JalaliCalendar.fromGregorian(2025, 3, 19))
         assertEquals(JalaliCalendar.JalaliDate(1403, 9, 17), JalaliCalendar.fromGregorian(2024, 12, 7))
         assertEquals(JalaliCalendar.JalaliDate(1405, 9, 16), JalaliCalendar.fromGregorian(2026, 12, 7))
-        assertEquals(JalaliCalendar.JalaliDate(1378, 9, 11), JalaliCalendar.fromGregorian(2000, 1, 1))
+        assertEquals(JalaliCalendar.JalaliDate(1378, 10, 11), JalaliCalendar.fromGregorian(2000, 1, 1))
         assertEquals(JalaliCalendar.JalaliDate(1349, 1, 1), JalaliCalendar.fromGregorian(1970, 3, 21))
     }
 
