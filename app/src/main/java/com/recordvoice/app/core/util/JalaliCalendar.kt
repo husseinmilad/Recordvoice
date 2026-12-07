@@ -101,7 +101,7 @@ object JalaliCalendar {
     fun fromGregorian(gy: Int, gm: Int, gd: Int): JalaliDate {
         val jdn = g2d(gy, gm, gd)
         var jy = gy - 621
-        var (_, march) = jalCal(jy)
+        var march = jalCal(jy).second
         var jdn1f = g2d(gy, 3, march)
         var k = jdn - jdn1f
         if (k >= 0) {
@@ -111,7 +111,7 @@ object JalaliCalendar {
             k -= 186
         } else {
             jy -= 1
-            (_, march) = jalCal(jy)
+            march = jalCal(jy).second
             jdn1f = g2d(gy - 1, 3, march)
             k = jdn - jdn1f
             if (k <= 185) {
