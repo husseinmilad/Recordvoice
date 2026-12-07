@@ -73,7 +73,7 @@ fun RecordScreen(
 
     var snackbarText by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    val snackbarHostState = androidx.compose.material3.rememberSnackbarHostState()
+    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
