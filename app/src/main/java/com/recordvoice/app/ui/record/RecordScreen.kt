@@ -293,7 +293,6 @@ private fun FormSection(
                 )
             }
         }
-    }
     Spacer(Modifier.height(16.dp))
     OutlinedTextField(
         value = description,
