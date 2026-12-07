@@ -104,3 +104,33 @@ jobs:
             fi
           done
 
+      - name: Publish failure logs back to repo (git data API)
+        if: failure()
+        run: |
+          mkdir -p reports
+          for f in /tmp/test.log /tmp/debug.log /tmp/release.log; do
+            if [ -f "$f" ]; then
+              tail -c 200000 "$f" > reports/ci-build-error.log
+            fi
+          done
+          if [ -f reports/ci-build-error.log ]; then
+            B64=$(base64 -w0 reports/ci-build-error.log)
+            BLOB=$(gh api "repos/${{ github.repository }}/git/blobs" -F "content=$B64" -F "encoding=base64" --jq .sha)
+            HEAD_SHA=$(gh api "repos/${{ github.repository }}/git/refs/heads/${{ github.ref_name }}" --jq .object.sha)
+            ROOT=$(gh api "repos/${{ github.repository }}/git/trees/${HEAD_SHA}" --jq .tree[0].sha)
+            NEWTREE=$(gh api "repos/${{ github.repository }}/git/trees" \
+              -F "base_tree=${ROOT}" \
+              -F "tree[0][path]=reports/ci-build-error.log" \
+              -F "tree[0][mode]=100644" \
+              -F "tree[0][type]=blob" \
+              -F "tree[0][sha]=${BLOB}" \
+              --jq .sha)
+            COMMIT=$(gh api "repos/${{ github.repository }}/git/commits" \
+              -F "message=ci: capture failing build log" \
+              -F "tree=${NEWTREE}" \
+              -F "parents[0]=${HEAD_SHA}" \
+              --jq .sha)
+            gh api "repos/${{ github.repository }}/git/refs/heads/${{ github.ref_name }}" -X PATCH -F "sha=${COMMIT}"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

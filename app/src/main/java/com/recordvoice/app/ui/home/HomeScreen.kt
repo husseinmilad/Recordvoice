@@ -16,10 +16,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Search
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -223,11 +224,11 @@ private fun FilterChipRow(
             val categories = listOf("all") + Recording.Categories.ALL
             categories.forEach { cat ->
                 val isSelected = cat == selected && !favoriteOnly
-                AssistChip(
+                FilterChip(
                     onClick = { viewModel.setCategory(cat) },
                     label = { Text(categoryLabel(cat)) },
                     selected = isSelected,
-                    colors = AssistChipDefaults.assistChipColors(
+                    colors = FilterChipDefaults.filterChipColors(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceVariant,
                         labelColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
@@ -239,7 +240,7 @@ private fun FilterChipRow(
                 selected = favoriteOnly,
                 onClick = { viewModel.setFavoriteOnly(!favoriteOnly) },
                 label = { Text("علاقه‌مندی") },
-                colors = AssistChipDefaults.assistChipColors(
+                colors = InputChipDefaults.inputChipColors(
                     containerColor = if (favoriteOnly) MaterialTheme.colorScheme.tertiaryContainer
                     else MaterialTheme.colorScheme.surfaceVariant,
                     labelColor = if (favoriteOnly) MaterialTheme.colorScheme.onTertiaryContainer

@@ -14,6 +14,7 @@ inline fun <reified VM : ViewModel> appViewModelFactory(
 ): ViewModelProvider.Factory = viewModelFactory {
     initializer {
         val container = this[LocalAppContainer]
+            ?: error("AppContainer is not provided to appViewModelFactory")
         create(container)
     }
 }
