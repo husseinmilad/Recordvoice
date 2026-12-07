@@ -115,15 +115,15 @@ jobs:
           done
           if [ -f reports/ci-build-error.log ]; then
             B64=$(base64 -w0 reports/ci-build-error.log)
-            BLOB=$(jq -n --arg c "$B64" '{content:$c, encoding:"base64"}' | gh api git/blobs --input - --jq .sha)
+            BLOB=$(jq -n --arg c "$B64" '{content:$c, encoding:"base64"}' | gh api "repos/${{ github.repository }}/git/blobs" --input - --jq .sha)
             HEAD_SHA=$(gh api "repos/${{ github.repository }}/git/refs/heads/${{ github.ref_name }}" --jq .object.sha)
             ROOT=$(gh api "repos/${{ github.repository }}/git/trees/${HEAD_SHA}" --jq .tree[0].sha)
             NEWTREE=$(jq -n --arg base "$ROOT" --arg path "reports/ci-build-error.log" --arg sha "$BLOB" \
               '{base_tree:$base, tree:[{path:$path, mode:"100644", type:"blob", sha:$sha}]}' \
-              | gh api git/trees --input - --jq .sha)
+              | gh api "repos/${{ github.repository }}/git/trees" --input - --jq .sha)
             COMMIT=$(jq -n --arg msg "ci: capture failing build log" --arg tree "$NEWTREE" --arg parent "$HEAD_SHA" \
               '{message:$msg, tree:$tree, parents:[$parent]}' \
-              | gh api git/commits --input - --jq .sha)
+              | gh api "repos/${{ github.repository }}/git/commits" --input - --jq .sha)
             gh api "repos/${{ github.repository }}/git/refs/heads/${{ github.ref_name }}" -X PATCH -f "sha=$COMMIT"
           fi
         env:
