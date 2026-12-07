@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,6 +65,7 @@ fun SettingsScreen(
     var clearing by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -164,10 +166,10 @@ fun SettingsScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = {
+                            val doneText = context.getString(R.string.settings_clear_cache_done)
                             scope.launch {
                                 val removed = viewModel.clearCache()
-                                snackbarText =
-                                    "${stringResource(R.string.settings_clear_cache_done)} (${removed})"
+                                snackbarText = "$doneText ($removed)"
                             }
                         }
                     ) {
@@ -229,10 +231,11 @@ fun SettingsScreen(
             onConfirm = {
                 showClearAll = false
                 clearing = true
+                val doneText = context.getString(R.string.settings_clear_all_done)
                 scope.launch {
                     viewModel.clearAllData()
                     viewModel.refreshStorageSummary()
-                    snackbarText = stringResource(R.string.settings_clear_all_done)
+                    snackbarText = doneText
                     clearing = false
                 }
             },
