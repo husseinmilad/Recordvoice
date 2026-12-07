@@ -23,7 +23,7 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
 
-    private val _category = MutableStateFlow(Recording.Categories.VOICE)
+    private val _category = MutableStateFlow("all")
     val category = _category.asStateFlow()
 
     private val _favoriteOnly = MutableStateFlow(false)
