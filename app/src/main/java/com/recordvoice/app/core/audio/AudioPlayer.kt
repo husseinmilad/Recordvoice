@@ -46,6 +46,7 @@ class AudioPlayer {
             mp.setOnErrorListener { _, _, _ ->
                 stopProgressLoop()
                 completionCallback?.invoke()
+                true
             }
             mp.prepareAsync()
             player = mp
