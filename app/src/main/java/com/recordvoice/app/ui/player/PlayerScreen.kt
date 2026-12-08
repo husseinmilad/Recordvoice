@@ -101,12 +101,16 @@ fun PlayerScreen(
                         output.use { viewModel.exportTo(pendingFormat, it) }
                     }
                     Toast.makeText(context, "فایل ${pendingFormat.label} ذخیره شد.", Toast.LENGTH_LONG).show()
-                } catch (error: Exception) {
-                    context.contentResolver.delete(uri, null, null)
+                } catch (error: Throwable) {
+                    // A document provider may reject deletion of a partial file.
+                    // Never let cleanup failure crash the whole app.
+                    if (error is VirtualMachineError || error is ThreadDeath) throw error
+                    runCatching { context.contentResolver.delete(uri, null, null) }
+                    android.util.Log.e("RecordVoiceExport", "Export failed: ${pendingFormat.label}", error)
+                    val detail = error.message ?: context.getString(R.string.export_failed)
                     Toast.makeText(
                         context,
-                        "خطا در خروجی ${pendingFormat.label}: ${error.javaClass.simpleName} — " +
-                            (error.message ?: context.getString(R.string.export_failed)),
+                        "خطا در خروجی ${pendingFormat.label}: ${error.javaClass.simpleName} — $detail",
                         Toast.LENGTH_LONG
                     ).show()
                 }
