@@ -111,14 +111,18 @@ class PlayerViewModel(container: AppContainer, private val recordingId: Long) : 
     suspend fun exportTo(format: AudioExportFormat, output: OutputStream) {
         val rec = _recording.value ?: error("ضبطی برای خروجی گرفتن انتخاب نشده است.")
         val source = File(repository.recordingsDir, rec.filePath)
+        val resumePlayback = player.isPlaying
+        // Stop playback (including a pending async start) while MediaCodec/LAME
+        // decode the same source file, then restore playback if it was active.
+        player.pause()
         _isExporting.value = true
         try {
             withContext(Dispatchers.IO) { AudioExporter.export(source, format, output) }
         } finally {
+            if (resumePlayback) player.resume()
             _isExporting.value = false
         }
     }
-
     /** File to share via FileProvider (null when the file is missing). */
     fun shareFile(): File? {
         val rec = _recording.value ?: return null
