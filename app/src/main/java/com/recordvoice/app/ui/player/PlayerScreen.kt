@@ -2,6 +2,9 @@ package com.recordvoice.app.ui.player
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,11 +101,13 @@ fun PlayerScreen(
                             ?: error("امکان نوشتن فایل انتخاب‌شده وجود ندارد.")
                         output.use { it.write(bytes) }
                     }
-                    snackbarHostState.showSnackbar("فایل ${pendingFormat.label} ذخیره شد.")
+                    Toast.makeText(context, "فایل ${pendingFormat.label} ذخیره شد.", Toast.LENGTH_LONG).show()
                 } catch (error: Exception) {
-                    snackbarHostState.showSnackbar(
-                        error.message ?: context.getString(R.string.export_failed)
-                    )
+                    Toast.makeText(
+                        context,
+                        error.message ?: context.getString(R.string.export_failed),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         }
