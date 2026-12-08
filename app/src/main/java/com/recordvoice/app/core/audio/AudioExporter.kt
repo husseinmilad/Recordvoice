@@ -108,7 +108,7 @@ object AudioExporter {
                                     0,
                                     sampleSize,
                                     extractor.sampleTime,
-                                    extractor.sampleFlags
+                                    0
                                 )
                                 extractor.advance()
                             }
