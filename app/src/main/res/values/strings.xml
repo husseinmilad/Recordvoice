@@ -101,6 +101,17 @@
     <string name="settings_about">درباره</string>
     <string name="settings_version">نسخه</string>
     <string name="settings_about_desc">جامع ضبط صدا — یک ثبت‌نامه صوتی کامل، آفلاین و فارسی.</string>
+    <string name="settings_developer">ساخته‌شده توسط سیدحسین موسوی</string>
+    <string name="player_export">خروجی گرفتن</string>
+    <string name="export_title">انتخاب قالب خروجی</string>
+    <string name="export_mp3">MP3</string>
+    <string name="export_wav">WAV</string>
+    <string name="export_flac">FLAC</string>
+    <string name="export_ogg">OGG (Vorbis)</string>
+    <string name="export_m4a">M4A (فایل اصلی)</string>
+    <string name="exporting">در حال آماده‌سازی فایل خروجی…</string>
+    <string name="export_done">فایل خروجی ذخیره شد</string>
+    <string name="export_failed">ساخت فایل خروجی ناموفق بود</string>
 
     <!-- Backup -->
     <string name="backup_title">پشتیبان‌گیری و بازیابی</string>
