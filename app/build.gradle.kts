@@ -77,7 +77,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     // Offline audio decoding and export (MP3, WAV, FLAC, OGG).
-    implementation("io.github.yuroyami:kiteaudio-codec-android:0.4.0")
+    implementation("net.qiujuer.lame:lame:1.0.0")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 
