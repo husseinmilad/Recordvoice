@@ -102,9 +102,11 @@ fun PlayerScreen(
                     }
                     Toast.makeText(context, "فایل ${pendingFormat.label} ذخیره شد.", Toast.LENGTH_LONG).show()
                 } catch (error: Exception) {
+                    context.contentResolver.delete(uri, null, null)
                     Toast.makeText(
                         context,
-                        error.message ?: context.getString(R.string.export_failed),
+                        "خطا در خروجی ${pendingFormat.label}: ${error.javaClass.simpleName} — " +
+                            (error.message ?: context.getString(R.string.export_failed)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
