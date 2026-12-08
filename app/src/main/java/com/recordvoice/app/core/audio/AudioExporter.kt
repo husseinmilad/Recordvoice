@@ -78,9 +78,10 @@ object AudioExporter {
             extractor.selectTrack(audioTrack)
             val mime = selectedFormat.getString(MediaFormat.KEY_MIME)
                 ?: error("قالب صوتی ناشناخته است.")
-            decoder = MediaCodec.createDecoderByType(mime)
-            decoder.configure(selectedFormat, null, null, 0)
-            decoder.start()
+            val codec = MediaCodec.createDecoderByType(mime)
+            decoder = codec
+            codec.configure(selectedFormat, null, null, 0)
+            codec.start()
             decoderStarted = true
 
             var inputEnded = false
@@ -103,7 +104,7 @@ object AudioExporter {
                                 )
                                 inputEnded = true
                             } else {
-                                decoder.queueInputBuffer(
+                                codec.queueInputBuffer(
                                     inputIndex,
                                     0,
                                     sampleSize,
@@ -133,7 +134,7 @@ object AudioExporter {
                         else -> if (outputIndex >= 0) {
                             val outputBuffer = codec.getOutputBuffer(outputIndex)
                             if (bufferInfo.size > 0 && outputBuffer != null) {
-                                val format = decoder.outputFormat
+                                val format = codec.outputFormat
                                 val pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                                     format.getInteger(MediaFormat.KEY_PCM_ENCODING)
                                 } else {
