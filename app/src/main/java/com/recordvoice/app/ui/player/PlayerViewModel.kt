@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.OutputStream
 
 /**
  * Player screen state: loads a recording, drives [AudioPlayer] and exposes
@@ -107,12 +108,12 @@ class PlayerViewModel(container: AppContainer, private val recordingId: Long) : 
     }
 
     /** Creates an export in the requested format entirely on the device. */
-    suspend fun exportBytes(format: AudioExportFormat): ByteArray {
+    suspend fun exportTo(format: AudioExportFormat, output: OutputStream) {
         val rec = _recording.value ?: error("ضبطی برای خروجی گرفتن انتخاب نشده است.")
         val source = File(repository.recordingsDir, rec.filePath)
         _isExporting.value = true
-        return try {
-            withContext(Dispatchers.IO) { AudioExporter.export(source, format) }
+        try {
+            withContext(Dispatchers.IO) { AudioExporter.export(source, format, output) }
         } finally {
             _isExporting.value = false
         }
