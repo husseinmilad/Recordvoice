@@ -72,13 +72,14 @@ object AudioExporter {
                     break
                 }
             }
-            require(audioTrack >= 0 && audioFormat != null) { "مسیر صوتی در فایل پیدا نشد." }
+            require(audioTrack >= 0) { "مسیر صوتی در فایل پیدا نشد." }
+            val selectedFormat = audioFormat ?: error("قالب صوتی در فایل پیدا نشد.")
 
             extractor.selectTrack(audioTrack)
-            val mime = audioFormat.getString(MediaFormat.KEY_MIME)
+            val mime = selectedFormat.getString(MediaFormat.KEY_MIME)
                 ?: error("قالب صوتی ناشناخته است.")
             decoder = MediaCodec.createDecoderByType(mime)
-            decoder.configure(audioFormat, null, null, 0)
+            decoder.configure(selectedFormat, null, null, 0)
             decoder.start()
             decoderStarted = true
 
@@ -151,8 +152,8 @@ object AudioExporter {
             }
 
             val info = result ?: PcmInfo(
-                audioFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE),
-                audioFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                selectedFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE),
+                selectedFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             )
             require(pcmFile.length() > 0L) { "فایل صوتی داده‌ای برای تبدیل ندارد." }
             return info
