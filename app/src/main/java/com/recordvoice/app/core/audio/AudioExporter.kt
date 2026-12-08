@@ -8,6 +8,7 @@ import net.qiujuer.lame.Lame
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -222,11 +223,13 @@ object AudioExporter {
                 val pcmBytes = ByteArray(sampleCount * 2)
                 val pcm = ShortArray(sampleCount)
                 val mp3 = ByteArray(encoder.getMp3bufferSize(samplesPerChannel))
+                var totalMp3Bytes = 0L
                 while (true) {
                     var bytesRead = 0
                     while (bytesRead < pcmBytes.size) {
                         val count = input.read(pcmBytes, bytesRead, pcmBytes.size - bytesRead)
                         if (count < 0) break
+                        if (count == 0) continue
                         bytesRead += count
                     }
                     val completeBytes = bytesRead - (bytesRead % (2 * info.channels))
@@ -235,12 +238,34 @@ object AudioExporter {
                     val buffer = ByteBuffer.wrap(pcmBytes, 0, completeBytes).order(ByteOrder.LITTLE_ENDIAN)
                     for (index in 0 until shortsRead) pcm[index] = buffer.short
                     val frames = shortsRead / info.channels
-                    val encoded = encoder.encodeInterleaved(pcm, frames, mp3)
-                    if (encoded > 0) output.write(mp3, 0, encoded)
+
+                    // LAME's interleaved JNI entry point is for stereo input.
+                    // Mono recordings must use lame_encode_buffer(left, right).
+                    val encoded = if (info.channels == 1) {
+                        encoder.encode(pcm, pcm, frames, mp3)
+                    } else {
+                        encoder.encodeInterleaved(pcm, frames, mp3)
+                    }
+                    if (encoded < 0) {
+                        throw IOException("رمزگذار MP3 خطا داد (کد $encoded).")
+                    }
+                    if (encoded > 0) {
+                        output.write(mp3, 0, encoded)
+                        totalMp3Bytes += encoded
+                    }
                     if (completeBytes < pcmBytes.size) break
                 }
                 val flushed = encoder.flush(mp3)
-                if (flushed > 0) output.write(mp3, 0, flushed)
+                if (flushed < 0) {
+                    throw IOException("پایان‌بندی فایل MP3 ناموفق بود (کد $flushed).")
+                }
+                if (flushed > 0) {
+                    output.write(mp3, 0, flushed)
+                    totalMp3Bytes += flushed
+                }
+                if (totalMp3Bytes == 0L) {
+                    throw IOException("رمزگذار هیچ داده‌ای در فایل MP3 ننوشت.")
+                }
             }
         } finally {
             encoder.close()
