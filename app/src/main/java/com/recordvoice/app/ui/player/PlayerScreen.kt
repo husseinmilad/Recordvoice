@@ -95,11 +95,10 @@ fun PlayerScreen(
         if (uri != null) {
             scope.launch {
                 try {
-                    val bytes = viewModel.exportBytes(pendingFormat)
                     withContext(Dispatchers.IO) {
                         val output = context.contentResolver.openOutputStream(uri)
                             ?: error("امکان نوشتن فایل انتخاب‌شده وجود ندارد.")
-                        output.use { it.write(bytes) }
+                        output.use { viewModel.exportTo(pendingFormat, it) }
                     }
                     Toast.makeText(context, "فایل ${pendingFormat.label} ذخیره شد.", Toast.LENGTH_LONG).show()
                 } catch (error: Exception) {
