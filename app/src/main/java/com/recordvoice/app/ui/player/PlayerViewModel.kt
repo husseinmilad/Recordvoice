@@ -3,11 +3,15 @@ package com.recordvoice.app.ui.player
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.recordvoice.app.core.audio.AudioPlayer
+import com.recordvoice.app.core.audio.AudioExporter
+import com.recordvoice.app.core.audio.AudioExportFormat
 import com.recordvoice.app.core.di.AppContainer
 import com.recordvoice.app.data.local.Recording
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -36,6 +40,9 @@ class PlayerViewModel(container: AppContainer, private val recordingId: Long) : 
 
     private val _showDeleteConfirm = MutableStateFlow(false)
     val showDeleteConfirm = _showDeleteConfirm.asStateFlow()
+
+    private val _isExporting = MutableStateFlow(false)
+    val isExporting = _isExporting.asStateFlow()
 
     private val _deleted = MutableStateFlow(false)
     /** Observed by the screen to trigger navigation after deletion. */
@@ -96,6 +103,18 @@ class PlayerViewModel(container: AppContainer, private val recordingId: Long) : 
             repository.delete(rec)
             player.release()
             _deleted.value = true
+        }
+    }
+
+    /** Creates an export in the requested format entirely on the device. */
+    suspend fun exportBytes(format: AudioExportFormat): ByteArray {
+        val rec = _recording.value ?: error("ضبطی برای خروجی گرفتن انتخاب نشده است.")
+        val source = File(repository.recordingsDir, rec.filePath)
+        _isExporting.value = true
+        return try {
+            withContext(Dispatchers.IO) { AudioExporter.export(source, format) }
+        } finally {
+            _isExporting.value = false
         }
     }
 
