@@ -1,6 +1,7 @@
 package com.recordvoice.app.ui.player
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,8 +53,12 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.recordvoice.app.R
 import com.recordvoice.app.core.di.appViewModelFactory
+import com.recordvoice.app.core.audio.AudioExportFormat
 import com.recordvoice.app.core.util.PersianFormat
 import com.recordvoice.app.ui.common.ConfirmDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,10 +78,35 @@ fun PlayerScreen(
     val fileMissing by viewModel.fileMissing.collectAsState()
     val showDeleteConfirm by viewModel.showDeleteConfirm.collectAsState()
     val deleted by viewModel.deleted.collectAsState()
+    val isExporting by viewModel.isExporting.collectAsState()
 
     var shareRequested by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var pendingFormat by remember { mutableStateOf(AudioExportFormat.MP3) }
     val context = LocalContext.current
     val shareChooserTitle = stringResource(R.string.share_choose)
+    val scope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("*/*")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    val bytes = viewModel.exportBytes(pendingFormat)
+                    withContext(Dispatchers.IO) {
+                        val output = context.contentResolver.openOutputStream(uri)
+                            ?: error("امکان نوشتن فایل انتخاب‌شده وجود ندارد.")
+                        output.use { it.write(bytes) }
+                    }
+                    snackbarHostState.showSnackbar("فایل ${pendingFormat.label} ذخیره شد.")
+                } catch (error: Exception) {
+                    snackbarHostState.showSnackbar(
+                        error.message ?: context.getString(R.string.export_failed)
+                    )
+                }
+            }
+        }
+    }
 
     LaunchedEffect(deleted) {
         if (deleted) onDeleted()
@@ -236,6 +269,23 @@ fun PlayerScreen(
                     }
                 }
 
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = { showExportDialog = true },
+                    enabled = !fileMissing && !isExporting,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (isExporting) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.exporting))
+                    } else {
+                        Icon(Icons.Default.Share, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.player_export))
+                    }
+                }
+
                 if (fileMissing) {
                     Spacer(Modifier.height(16.dp))
                     Card(
@@ -257,6 +307,36 @@ fun PlayerScreen(
                 }
             }
         }
+    }
+
+    if (showExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showExportDialog = false },
+            title = { Text(stringResource(R.string.export_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    AudioExportFormat.entries.forEach { format ->
+                        TextButton(
+                            onClick = {
+                                pendingFormat = format
+                                showExportDialog = false
+                                val baseName = recording?.title?.ifBlank { "recording" } ?: "recording"
+                                exportLauncher.launch("$baseName.${format.extension}")
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(format.label, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showExportDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 
     if (showDeleteConfirm) {
