@@ -90,14 +90,14 @@ object AudioExporter {
             FileOutputStream(pcmFile).use { pcmOutput ->
                 while (!outputEnded) {
                     if (!inputEnded) {
-                        val inputIndex = decoder.dequeueInputBuffer(10_000)
+                        val inputIndex = codec.dequeueInputBuffer(10_000)
                         if (inputIndex >= 0) {
-                            val inputBuffer = decoder.getInputBuffer(inputIndex)
+                            val inputBuffer = codec.getInputBuffer(inputIndex)
                                 ?: error("بافر ورودی رمزگشا در دسترس نیست.")
                             inputBuffer.clear()
                             val sampleSize = extractor.readSampleData(inputBuffer, 0)
                             if (sampleSize < 0) {
-                                decoder.queueInputBuffer(
+                                codec.queueInputBuffer(
                                     inputIndex, 0, 0, 0L,
                                     MediaCodec.BUFFER_FLAG_END_OF_STREAM
                                 )
@@ -115,10 +115,10 @@ object AudioExporter {
                         }
                     }
 
-                    when (val outputIndex = decoder.dequeueOutputBuffer(bufferInfo, 10_000)) {
+                    when (val outputIndex = codec.dequeueOutputBuffer(bufferInfo, 10_000)) {
                         MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
                         MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                            val decodedFormat = decoder.outputFormat
+                            val decodedFormat = codec.outputFormat
                             val sampleRate = decodedFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                             val channels = decodedFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                             require(sampleRate in 8_000..48_000) {
@@ -131,7 +131,7 @@ object AudioExporter {
                         }
                         MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED -> Unit
                         else -> if (outputIndex >= 0) {
-                            val outputBuffer = decoder.getOutputBuffer(outputIndex)
+                            val outputBuffer = codec.getOutputBuffer(outputIndex)
                             if (bufferInfo.size > 0 && outputBuffer != null) {
                                 val format = decoder.outputFormat
                                 val pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
@@ -145,7 +145,7 @@ object AudioExporter {
                             }
                             outputEnded =
                                 (bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
-                            decoder.releaseOutputBuffer(outputIndex, false)
+                            codec.releaseOutputBuffer(outputIndex, false)
                         }
                     }
                 }
